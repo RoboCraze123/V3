@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TileVision AI — Premium Tile Design Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #09090f;
+    --bg2: #0f0f18;
+    --bg3: #141420;
+    --bg4: #1a1a28;
+    --bg5: #202030;
+    --card: #161622;
+    --border: #252538;
+    --border2: #2e2e48;
+    --border3: #3a3a58;
+    --accent: #c8a96e;
+    --accent2: #e8c98a;
+    --accent-rgb: 200,169,110;
+    --text: #f0eee8;
+    --text2: #a09db8;
+    --text3: #6a6882;
+    --text4: #44425a;
+    --green: #5ecb8a;
+    --blue: #5ab0e8;
+    --rose: #e87070;
+    --purple: #9b7fe8;
+    --gold: #c8a96e;
+    --sidebar-w: 320px;
+    --topbar-h: 60px;
+    --bottom-h: 160px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── LAYOUT ─────────────────────────────────── */
+  .app {
+    display: grid;
+    grid-template-columns: var(--sidebar-w) 1fr;
+    grid-template-rows: var(--topbar-h) 1fr var(--bottom-h);
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── TOPBAR ─────────────────────────────────── */
+  .topbar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    z-index: 20;
+    position: relative;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-gem {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #c8a96e 0%, #e8c98a 50%, #a07840 100%);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 0 20px rgba(200,169,110,.3);
+    flex-shrink: 0;
+  }
+
+  .logo-text-wrap { display: flex; flex-direction: column; }
+  .logo-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px; font-weight: 600;
+    letter-spacing: 0.02em; line-height: 1;
+    background: linear-gradient(90deg, #e8c98a, #c8a96e);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .logo-tagline {
+    font-size: 9px; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--text3);
+    font-weight: 500; margin-top: 1px;
+  }
+
+  .topbar-center {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 14px;
+    font-size: 12px; color: var(--text3);
+  }
+
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+  .status-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(94,203,138,.08); border: 1px solid rgba(94,203,138,.2);
+    border-radius: 20px; padding: 5px 12px;
+    font-size: 11px; color: var(--green); letter-spacing: .04em;
+  }
+
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--green);
+    animation: breathe 2.4s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%,100% { opacity:1; box-shadow: 0 0 6px var(--green); }
+    50%      { opacity:.4; box-shadow: none; }
+  }
+
+  .top-btn {
+    background: var(--bg3); border: 1px solid var(--border2);
+    color: var(--text2); padding: 7px 16px; border-radius: 8px;
+    font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: all .2s; letter-spacing: .03em;
+  }
+  .top-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(var(--accent-rgb),.06); }
+
+  .top-btn-primary {
+    background: linear-gradient(135deg, rgba(var(--accent-rgb),.15), rgba(var(--accent-rgb),.08));
+    border: 1px solid rgba(var(--accent-rgb),.4);
+    color: var(--accent);
+  }
+  .top-btn-primary:hover { background: rgba(var(--accent-rgb),.2); }
+
+  /* ── SIDEBAR ─────────────────────────────────── */
+  .sidebar {
+    grid-row: 2 / 4;
+    overflow-y: auto;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    scrollbar-width: thin; scrollbar-color: var(--border2) transparent;
+  }
+  .sidebar::-webkit-scrollbar { width: 3px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .sidebar-section { padding: 18px 18px 0; }
+  .sidebar-section:last-child { padding-bottom: 18px; }
+
+  .sec-label {
+    font-size: 9px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--text4); font-weight: 600; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sec-label::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  /* Upload Zone */
+  .upload-zone {
+    border: 1.5px dashed var(--border2); border-radius: 12px;
+    padding: 22px 16px; text-align: center; cursor: pointer;
+    transition: all .3s; background: var(--bg3); position: relative;
+    overflow: hidden;
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(var(--accent-rgb),.05);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(0,0,0,.3);
+  }
+  .upload-zone.drag-over { transform: scale(1.01); }
+
+  .upload-icon-wrap {
+    width: 48px; height: 48px;
+    background: rgba(var(--accent-rgb),.1); border: 1px solid rgba(var(--accent-rgb),.2);
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 10px; font-size: 20px;
+    transition: all .3s;
+  }
+  .upload-zone:hover .upload-icon-wrap { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(var(--accent-rgb),.15); }
+
+  .upload-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .upload-sub { font-size: 11px; color: var(--text3); line-height: 1.5; }
+  .upload-sub span { color: var(--accent); }
+
+  /* Tile Preview */
+  .tile-preview-wrap {
+    aspect-ratio: 1; border-radius: 10px; overflow: hidden;
+    background: var(--bg4); border: 1px solid var(--border);
+    position: relative;
+  }
+  .tile-preview-wrap img { width:100%; height:100%; object-fit:cover; display:block; }
+  .tile-preview-empty {
+    width:100%; height:100%; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:8px;
+    color: var(--text4); font-size: 12px;
+  }
+  .tile-preview-empty-icon { font-size: 32px; opacity: .3; }
+
+  /* Quality Rating */
+  .quality-card {
+    background: var(--bg3); border: 1px solid rgba(var(--accent-rgb),.25);
+    border-radius: 12px; padding: 14px;
+    background-image: linear-gradient(135deg, rgba(var(--accent-rgb),.06) 0%, transparent 60%);
+  }
+  .quality-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+  .quality-stars { color: var(--gold); font-size: 13px; letter-spacing: 2px; margin-bottom: 2px; }
+  .quality-name { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 600; color: var(--accent); line-height:1; }
+  .quality-desc { font-size: 10px; color: var(--text3); margin-top: 2px; }
+  .quality-badge {
+    padding: 3px 10px; border-radius: 20px; font-size: 10px; font-weight: 500;
+    letter-spacing: .06em; flex-shrink: 0;
+  }
+  .badge-premium { background: rgba(var(--accent-rgb),.15); color: var(--gold); border: 1px solid rgba(var(--accent-rgb),.3); }
+  .badge-excellent { background: rgba(90,176,232,.12); color: var(--blue); border: 1px solid rgba(90,176,232,.25); }
+  .badge-good { background: rgba(94,203,138,.1); color: var(--green); border: 1px solid rgba(94,203,138,.22); }
+
+  /* Score Bars */
+  .score-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .score-label { font-size: 10px; color: var(--text3); min-width: 82px; }
+  .score-track { flex: 1; height: 3px; background: var(--bg5); border-radius: 2px; overflow: hidden; }
+  .score-fill { height: 100%; border-radius: 2px; width: 0; transition: width 1.1s cubic-bezier(.4,0,.2,1); }
+  .score-num { font-size: 11px; font-weight: 500; color: var(--text); min-width: 26px; text-align: right; }
+
+  /* Info Grid */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .info-item {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 10px;
+  }
+  .info-item-label { font-size: 9px; text-transform: uppercase; letter-spacing: .1em; color: var(--text4); margin-bottom: 3px; }
+  .info-item-val { font-size: 12px; font-weight: 500; color: var(--text); }
+
+  /* Chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    background: var(--bg4); border: 1px solid var(--border2);
+    border-radius: 20px; padding: 4px 10px;
+    font-size: 10px; color: var(--text2); letter-spacing: .03em;
+    transition: all .2s;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Price Card */
+  .price-card {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .price-amount { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 600; color: var(--accent); }
+  .price-label { font-size: 9px; text-transform: uppercase; letter-spacing: .1em; color: var(--text4); margin-top: 1px; }
+
+  /* Upload Btn */
+  .upload-new-btn {
+    width: 100%; background: transparent; border: 1px solid var(--border2);
+    color: var(--text2); padding: 10px; border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: 11px;
+    letter-spacing: .08em; cursor: pointer; transition: all .2s;
+    text-transform: uppercase; margin-top: 14px;
+  }
+  .upload-new-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Spacer */
+  .sidebar-spacer { flex: 1; min-height: 18px; }
+
+  /* ── MAIN ─────────────────────────────────── */
+  .main {
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    background: var(--bg);
+  }
+
+  .room-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 3px;
+    overflow: hidden;
+    background: var(--border);
+  }
+
+  .room-cell {
+    position: relative; overflow: hidden;
+    cursor: pointer; background: var(--bg3);
+  }
+
+  .room-bg-img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform .6s cubic-bezier(.4,0,.2,1);
+  }
+  .room-cell:hover .room-bg-img { transform: scale(1.05); }
+
+  .room-vignette {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top,
+      rgba(0,0,0,.85) 0%,
+      rgba(0,0,0,.25) 45%,
+      rgba(0,0,0,0) 100%
+    );
+    pointer-events: none;
+  }
+
+  .room-tile-layer {
+    position: absolute; inset: 0;
+    opacity: 0; pointer-events: none;
+    mix-blend-mode: multiply;
+    background-size: 90px 90px;
+    background-repeat: repeat;
+    transition: opacity .6s ease;
+  }
+  .room-tile-layer.visible { opacity: .5; }
+
+  .room-top-bar { position: absolute; top: 0; left: 0; right: 0; padding: 12px 14px; display: flex; justify-content: space-between; align-items: flex-start; }
+
+  .room-icon-badge {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: rgba(0,0,0,.5); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,.12);
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+    transition: transform .2s;
+  }
+  .room-cell:hover .room-icon-badge { transform: scale(1.08); }
+
+  .room-score-badge {
+    background: rgba(0,0,0,.6); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 20px; padding: 4px 11px;
+    font-size: 12px; font-weight: 600; color: #fff;
+    opacity: 0; transform: translateY(-4px);
+    transition: all .4s ease;
+    border-color: rgba(255,255,255,.2);
+  }
+  .room-score-badge.show { opacity: 1; transform: translateY(0); }
+
+  .room-bottom { position: absolute; bottom: 0; left: 0; right: 0; padding: 14px; }
+  .room-name {
+    font-size: 11px; letter-spacing: .12em;
+    text-transform: uppercase; color: rgba(255,255,255,.85);
+    font-weight: 500;
+  }
+  .room-hint { font-size: 10px; color: rgba(255,255,255,.4); margin-top: 3px; }
+
+  /* Scan effect */
+  .scan-bar {
+    position: absolute; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), var(--accent), transparent);
+    top: 0; opacity: 0; pointer-events: none;
+  }
+  .scanning .scan-bar { animation: scanDown 1.8s ease-in-out infinite; opacity: 1; }
+  @keyframes scanDown { 0% { top:0%; opacity:0; } 5% { opacity:1; } 95% { opacity:1; } 100% { top:100%; opacity:0; } }
+
+  .scan-overlay {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,.4);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity .3s;
+    backdrop-filter: blur(2px);
+  }
+  .scanning .scan-overlay { opacity: 1; }
+  .scan-label {
+    background: rgba(0,0,0,.8); border: 1px solid var(--accent);
+    border-radius: 8px; padding: 8px 16px;
+    font-size: 11px; color: var(--accent); letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  /* ── BOTTOM PANEL ─────────────────────────── */
+  .bottom-panel {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+
+  .bottom-header { display: flex; align-items: center; justify-content: space-between; }
+  .bottom-title { font-size: 9px; text-transform: uppercase; letter-spacing: .15em; color: var(--text4); font-weight: 600; }
+  .bottom-scores { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+
+  .bs-card {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px 14px;
+    transition: border-color .3s;
+  }
+  .bs-card:hover { border-color: var(--border2); }
+
+  .bs-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .bs-room-name { font-size: 10px; color: var(--text3); display: flex; align-items: center; gap: 5px; }
+  .bs-pct {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-weight: 600; line-height: 1;
+  }
+  .bs-track { height: 3px; background: var(--bg5); border-radius: 2px; overflow: hidden; margin-bottom: 5px; }
+  .bs-fill { height: 100%; border-radius: 2px; width: 0; transition: width 1.4s cubic-bezier(.4,0,.2,1); }
+  .bs-rec { font-size: 9px; color: var(--text4); line-height: 1.4; }
+
+  /* ── MOBILE ──────────────────────────────── */
+  @media (max-width: 900px) {
+    body { overflow: auto; }
+    .app {
+      grid-template-columns: 1fr;
+      grid-template-rows: var(--topbar-h) auto 1fr auto;
+      height: auto; overflow: visible;
+    }
+    .sidebar {
+      grid-row: auto;
+      border-right: none; border-bottom: 1px solid var(--border);
+      overflow: visible; max-height: none;
+    }
+    .sidebar-section { padding: 14px 14px 0; }
+    .main { height: auto; }
+    .room-grid {
+      grid-template-columns: 1fr;
+      grid-template-rows: repeat(4, 280px);
+      height: auto;
+    }
+    .bottom-scores { grid-template-columns: 1fr 1fr; }
+    .topbar-center { display: none; }
+    .bottom-panel { --bottom-h: auto; }
+  }
+
+  @media (max-width: 480px) {
+    :root { --sidebar-w: 100%; }
+    .bottom-scores { grid-template-columns: 1fr; }
+    .info-grid { grid-template-columns: 1fr 1fr; }
+    .logo-tagline { display: none; }
+  }
+
+  /* ── UTILS ────────────────────────────────── */
+  .hidden { display: none !important; }
+  .gap-10 { display: flex; flex-direction: column; gap: 10px; }
+  .mt-10 { margin-top: 10px; }
+  .mt-16 { margin-top: 16px; }
+  input[type="file"] { display: none; }
+  .separator { height: 1px; background: var(--border); margin: 4px 0; }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ═══ TOPBAR ════════════════════════════════ -->
+  <header class="topbar">
+    <div class="logo">
+      <div class="logo-gem">◈</div>
+      <div class="logo-text-wrap">
+        <div class="logo-name">TileVision AI</div>
+        <div class="logo-tagline">Premium Design Studio</div>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <span style="color:var(--text4)">◐</span>
+      <span>AI-powered tile visualization &amp; analysis</span>
+    </div>
+
+    <div class="topbar-right">
+      <div class="status-pill">
+        <div class="status-dot"></div>
+        AI Online
+      </div>
+      <button class="top-btn" id="themeBtn" onclick="toggleTheme()">☀ Light Mode</button>
+      <button class="top-btn top-btn-primary" onclick="cycleDemo()">⟳ Demo Tile</button>
+    </div>
+  </header>
+
+  <!-- ═══ SIDEBAR ═══════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Upload Zone -->
+    <div class="sidebar-section">
+      <div class="sec-label">Upload Tile</div>
+      <div class="upload-zone" id="uploadZone"
+        onclick="document.getElementById('fileInput').click()"
+        ondragover="ev.preventDefault();ev.currentTarget.classList.add('drag-over')"
+        ondragleave="ev.currentTarget.classList.remove('drag-over')"
+        ondrop="onDrop(event)">
+        <div class="upload-icon-wrap">⬆</div>
+        <div class="upload-title">Drag &amp; Drop Tile Image</div>
+        <div class="upload-sub">or <span>click to browse</span> · JPG, PNG, WEBP</div>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" onchange="onFileChange(event)" />
+    </div>
+
+    <!-- Tile Preview -->
+    <div class="sidebar-section mt-10">
+      <div class="sec-label">Tile Preview</div>
+      <div class="tile-preview-wrap" id="tilePreviewWrap">
+        <div class="tile-preview-empty" id="tilePreviewEmpty">
+          <div class="tile-preview-empty-icon">◻</div>
+          <span>No tile uploaded yet</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Analysis (hidden until tile loaded) -->
+    <div id="analysisBlock" class="hidden">
+
+      <!-- Quality Rating -->
+      <div class="sidebar-section mt-10">
+        <div class="sec-label">AI Quality Rating</div>
+        <div class="quality-card">
+          <div class="quality-header">
+            <div>
+              <div class="quality-stars" id="qStars">★★★★★</div>
+              <div class="quality-name" id="qName">Premium</div>
+              <div class="quality-desc" id="qDesc">Exceptional craftsmanship &amp; finish</div>
+            </div>
+            <span class="quality-badge badge-premium" id="qBadge">Premium</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scores -->
+      <div class="sidebar-section mt-10">
+        <div class="sec-label">Performance Scores</div>
+        <div id="scoreBarsContainer"></div>
+      </div>
+
+      <!-- Details -->
+      <div class="sidebar-section mt-10">
+        <div class="sec-label">Tile Details</div>
+        <div class="info-grid" id="infoGrid"></div>
+      </div>
+
+      <!-- Best For -->
+      <div class="sidebar-section mt-10">
+        <div class="sec-label">Best Used For</div>
+        <div class="chips" id="chipsContainer"></div>
+      </div>
+
+      <!-- Price -->
+      <div class="sidebar-section mt-10">
+        <div class="sec-label">Cost Estimation</div>
+        <div class="price-card">
+          <div>
+            <div class="price-amount" id="priceRange">₹85 – ₹140/sq ft</div>
+            <div class="price-label">Estimated retail price</div>
+          </div>
+          <div style="font-size:24px;opacity:.3">₹</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="sidebar-section">
+      <button class="upload-new-btn" onclick="document.getElementById('fileInput').click()">
+        ↑ Upload New Tile
+      </button>
+    </div>
+
+  </aside>
+
+  <!-- ═══ MAIN ROOM GRID ════════════════════════ -->
+  <main class="main">
+    <div class="room-grid" id="roomGrid">
+      <!-- Rooms injected by JS -->
+    </div>
+  </main>
+
+  <!-- ═══ BOTTOM PANEL ══════════════════════════ -->
+  <div class="bottom-panel">
+    <div class="bottom-header">
+      <div class="bottom-title">Suitability Analysis · Upload a tile to see AI recommendations</div>
+    </div>
+    <div class="bottom-scores" id="bottomScores">
+      <!-- injected -->
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ──────────────────────────────────────────────
+   DATA
+────────────────────────────────────────────── */
+const ROOMS = [
+  {
+    id: 'bathroom',
+    name: 'Bathroom',
+    icon: '🚿',
+    img: 'https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=700&q=80',
+    color: '#5ab0e8',
+    hint: 'Wet area performance'
+  },
+  {
+    id: 'living',
+    name: 'Hall / Living Room',
+    icon: '🛋',
+    img: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=700&q=80',
+    color: '#c8a96e',
+    hint: 'High-traffic durability'
+  },
+  {
+    id: 'bedroom',
+    name: 'Bedroom',
+    icon: '🛏',
+    img: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=700&q=80',
+    color: '#9b7fe8',
+    hint: 'Comfort & aesthetics'
+  },
+  {
+    id: 'kitchen',
+    name: 'Kitchen',
+    icon: '🍳',
+    img: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=700&q=80',
+    color: '#5ecb8a',
+    hint: 'Stain & heat resistance'
+  }
+];
+
+const RECOMMENDATIONS = {
+  bathroom: 'Excellent moisture resistance — ideal for wet zones and shower walls.',
+  living:   'High traffic durability — great for entryways and open living spaces.',
+  bedroom:  'Smooth finish works well; consider area rugs for added warmth.',
+  kitchen:  'Stain-resistant surface handles spills and grease with ease.'
+};
+
+const TILE_PRESETS = [
+  {
+    name: 'Carrara Marble',
+    quality: 'Premium',
+    stars: 5,
+    desc: 'Italian-style veining with luminous finish',
+    material: 'Natural Marble',
+    dimensions: '60 × 60 cm',
+    finish: 'Polished',
+    thickness: '10 mm',
+    durability: 88,
+    waterRes: 94,
+    slipRes: 68,
+    absorbency: 72,
+    price: '₹185 – ₹320 / sq ft',
+    bestFor: ['Bathroom', 'Foyer', 'Feature Wall', 'Living Room'],
+    scores: { bathroom: 95, living: 88, bedroom: 78, kitchen: 72 },
+    swatchBg: '#e8e4de',
+    swatchStyle: 'linear-gradient(135deg,rgba(200,195,188,.4) 0%,rgba(220,215,208,.1) 50%,rgba(180,175,168,.3) 100%)'
+  },
+  {
+    name: 'Midnight Slate',
+    quality: 'Excellent',
+    stars: 4,
+    desc: 'Deep charcoal with natural stone texture',
+    material: 'Porcelain',
+    dimensions: '45 × 90 cm',
+    finish: 'Matte',
+    thickness: '9 mm',
+    durability: 96,
+    waterRes: 98,
+    slipRes: 88,
+    absorbency: 96,
+    price: '₹95 – ₹160 / sq ft',
+    bestFor: ['Bathroom', 'Kitchen', 'Outdoor', 'Commercial'],
+    scores: { bathroom: 96, living: 80, bedroom: 65, kitchen: 92 },
+    swatchBg: '#2e2e3a',
+    swatchStyle: 'repeating-linear-gradient(0deg,rgba(60,60,80,.5) 0px,rgba(60,60,80,.5) 1px,transparent 1px,transparent 45px),repeating-linear-gradient(90deg,rgba(50,50,70,.4) 0px,rgba(50,50,70,.4) 1px,transparent 1px,transparent 45px)'
+  },
+  {
+    name: 'Terracotta Warm',
+    quality: 'Good',
+    stars: 4,
+    desc: 'Earthy Mediterranean handmade character',
+    material: 'Ceramic',
+    dimensions: '30 × 30 cm',
+    finish: 'Rustic',
+    thickness: '8 mm',
+    durability: 76,
+    waterRes: 70,
+    slipRes: 82,
+    absorbency: 58,
+    price: '₹55 – ₹95 / sq ft',
+    bestFor: ['Kitchen', 'Outdoor Patio', 'Garden Path', 'Accent Wall'],
+    scores: { bathroom: 68, living: 82, bedroom: 60, kitchen: 90 },
+    swatchBg: '#c06840',
+    swatchStyle: 'repeating-linear-gradient(0deg,rgba(160,80,40,.4) 0px,rgba(160,80,40,.4) 1px,transparent 1px,transparent 30px),repeating-linear-gradient(90deg,rgba(140,70,35,.3) 0px,rgba(140,70,35,.3) 1px,transparent 1px,transparent 30px)'
+  },
+  {
+    name: 'Arctic White',
+    quality: 'Premium',
+    stars: 5,
+    desc: 'Crisp snow-white with micro-grain texture',
+    material: 'Porcelain',
+    dimensions: '80 × 80 cm',
+    finish: 'Satin',
+    thickness: '10 mm',
+    durability: 92,
+    waterRes: 97,
+    slipRes: 74,
+    absorbency: 90,
+    price: '₹140 – ₹240 / sq ft',
+    bestFor: ['Bathroom', 'Living Room', 'Office', 'Showroom'],
+    scores: { bathroom: 92, living: 90, bedroom: 85, kitchen: 80 },
+    swatchBg: '#f4f2ee',
+    swatchStyle: 'repeating-linear-gradient(45deg,rgba(220,218,214,.5) 0px,rgba(220,218,214,.5) 1px,transparent 1px,transparent 40px)'
+  }
+];
+
+/* ──────────────────────────────────────────────
+   STATE
+────────────────────────────────────────────── */
+let currentTile = null;
+let uploadedImgUrl = null;
+let demoIdx = 0;
+let scanning = false;
+let isLight = false;
+
+/* ──────────────────────────────────────────────
+   INIT
+────────────────────────────────────────────── */
+function init() {
+  renderRooms(null, null);
+  renderBottomScores(null);
+}
+
+/* ──────────────────────────────────────────────
+   ROOMS
+────────────────────────────────────────────── */
+function renderRooms(scores, tileUrl) {
+  const grid = document.getElementById('roomGrid');
+  grid.innerHTML = '';
+
+  ROOMS.forEach(room => {
+    const sc = scores ? scores[room.id] : null;
+
+    const cell = document.createElement('div');
+    cell.className = 'room-cell' + (scanning ? ' scanning' : '');
+    cell.id = 'rc_' + room.id;
+
+    const tileLayerStyle = tileUrl
+      ? `background-image:url(${tileUrl});background-size:90px 90px;background-repeat:repeat;`
+      : '';
+
+    cell.innerHTML = `
+      <img class="room-bg-img" src="${room.img}" alt="${room.name}" loading="lazy" />
+      <div class="room-vignette"></div>
+      ${tileLayerStyle ? `<div class="room-tile-layer${tileUrl ? ' visible' : ''}" style="${tileLayerStyle}"></div>` : ''}
+      <div class="scan-bar"></div>
+      <div class="scan-overlay"><div class="scan-label">◐ Analyzing tile...</div></div>
+      <div class="room-top-bar">
+        <div class="room-icon-badge">${room.icon}</div>
+        ${sc !== null
+          ? `<div class="room-score-badge show" style="border-color:${room.color};color:${room.color}">${sc}%</div>`
+          : `<div class="room-score-badge"></div>`
+        }
+      </div>
+      <div class="room-bottom">
+        <div class="room-name">${room.name}</div>
+        <div class="room-hint">${room.hint}</div>
+      </div>
+    `;
+
+    grid.appendChild(cell);
+  });
+}
+
+/* ──────────────────────────────────────────────
+   BOTTOM SCORES
+────────────────────────────────────────────── */
+function renderBottomScores(scores) {
+  const container = document.getElementById('bottomScores');
+  container.innerHTML = '';
+
+  ROOMS.forEach(room => {
+    const sc = scores ? scores[room.id] : 0;
+    const rec = RECOMMENDATIONS[room.id];
+
+    const card = document.createElement('div');
+    card.className = 'bs-card';
+    card.innerHTML = `
+      <div class="bs-top">
+        <div class="bs-room-name">${room.icon} ${room.name}</div>
+      </div>
+      <div class="bs-pct" style="color:${room.color}">${scores ? sc + '%' : '—'}</div>
+      <div class="bs-track"><div class="bs-fill" id="bsf_${room.id}" style="background:${room.color}"></div></div>
+      <div class="bs-rec">${scores ? rec : 'Upload a tile to see suitability analysis'}</div>
+    `;
+    container.appendChild(card);
+
+    if (scores) {
+      setTimeout(() => {
+        const el = document.getElementById('bsf_' + room.id);
+        if (el) el.style.width = sc + '%';
+      }, 300);
+    }
+  });
+
+  if (scores) {
+    document.querySelector('.bottom-title').textContent = 'Suitability Analysis · AI Room Compatibility Scores';
+  } else {
+    document.querySelector('.bottom-title').textContent = 'Suitability Analysis · Upload a tile to see AI recommendations';
+  }
+}
+
+/* ──────────────────────────────────────────────
+   SIDEBAR ANALYSIS
+────────────────────────────────────────────── */
+function renderSidebar(tile) {
+  const block = document.getElementById('analysisBlock');
+  if (!tile) { block.classList.add('hidden'); return; }
+  block.classList.remove('hidden');
+
+  // Stars
+  const starsMap = { 5:'★★★★★', 4:'★★★★☆', 3:'★★★☆☆', 2:'★★☆☆☆', 1:'★☆☆☆☆' };
+  document.getElementById('qStars').textContent = starsMap[tile.stars] || '★★★★★';
+  document.getElementById('qName').textContent = tile.quality;
+  document.getElementById('qDesc').textContent = tile.desc;
+
+  const badgeClass = { Premium:'badge-premium', Excellent:'badge-excellent', Good:'badge-good' }[tile.quality] || 'badge-premium';
+  const badge = document.getElementById('qBadge');
+  badge.textContent = tile.quality;
+  badge.className = 'quality-badge ' + badgeClass;
+
+  // Score bars
+  const bars = [
+    { label: 'Durability',    val: tile.durability, color: '#5ab0e8' },
+    { label: 'Water Resist.', val: tile.waterRes,   color: '#5ecb8a' },
+    { label: 'Slip Resist.',  val: tile.slipRes,    color: '#c8a96e' },
+    { label: 'Absorbency',   val: tile.absorbency, color: '#9b7fe8' },
+  ];
+
+  document.getElementById('scoreBarsContainer').innerHTML = bars.map(b => `
+    <div class="score-row">
+      <span class="score-label">${b.label}</span>
+      <div class="score-track"><div class="score-fill" id="sf_${b.label.replace(/[^a-z]/gi,'')}" style="background:${b.color}"></div></div>
+      <span class="score-num">${b.val}</span>
+    </div>
+  `).join('');
+
+  setTimeout(() => {
+    bars.forEach(b => {
+      const id = 'sf_' + b.label.replace(/[^a-z]/gi,'');
+      const el = document.getElementById(id);
+      if (el) el.style.width = b.val + '%';
+    });
+  }, 150);
+
+  // Info grid
+  document.getElementById('infoGrid').innerHTML = `
+    <div class="info-item"><div class="info-item-label">Material</div><div class="info-item-val">${tile.material}</div></div>
+    <div class="info-item"><div class="info-item-label">Dimensions</div><div class="info-item-val">${tile.dimensions}</div></div>
+    <div class="info-item"><div class="info-item-label">Finish</div><div class="info-item-val">${tile.finish}</div></div>
+    <div class="info-item"><div class="info-item-label">Thickness</div><div class="info-item-val">${tile.thickness}</div></div>
+  `;
+
+  // Chips
+  document.getElementById('chipsContainer').innerHTML = tile.bestFor.map(f => `<div class="chip">${f}</div>`).join('');
+
+  // Price
+  document.getElementById('priceRange').textContent = tile.price;
+}
+
+/* ──────────────────────────────────────────────
+   TILE PREVIEW
+────────────────────────────────────────────── */
+function setTilePreview(imgUrl, tile) {
+  const wrap = document.getElementById('tilePreviewWrap');
+  const empty = document.getElementById('tilePreviewEmpty');
+  empty.classList.add('hidden');
+
+  // Remove old preview
+  const old = wrap.querySelector('.tp-content');
+  if (old) old.remove();
+
+  const div = document.createElement('div');
+  div.className = 'tp-content';
+  div.style.cssText = 'width:100%;height:100%;position:absolute;inset:0;';
+
+  if (imgUrl) {
+    div.innerHTML = `<img src="${imgUrl}" alt="tile" style="width:100%;height:100%;object-fit:cover;display:block" />`;
+  } else if (tile) {
+    div.style.cssText += `background:${tile.swatchBg};`;
+    div.innerHTML = `<div style="width:100%;height:100%;background:${tile.swatchStyle}"></div>`;
+  }
+
+  wrap.appendChild(div);
+}
+
+/* ──────────────────────────────────────────────
+   APPLY TILE (with scan animation)
+────────────────────────────────────────────── */
+function applyTile(tile, imgUrl) {
+  currentTile = tile;
+  scanning = true;
+
+  // Start scan
+  renderRooms(null, null);
+  renderSidebar(null);
+
+  // End scan after 2s
+  setTimeout(() => {
+    scanning = false;
+    renderRooms(tile.scores, imgUrl);
+    renderBottomScores(tile.scores);
+    renderSidebar(tile);
+  }, 2000);
+}
+
+/* ──────────────────────────────────────────────
+   FILE HANDLING
+────────────────────────────────────────────── */
+function onFileChange(e) {
+  const file = e.target.files[0];
+  if (file) processFile(file);
+}
+
+function onDrop(e) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) processFile(file);
+}
+
+function processFile(file) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const url = ev.target.result;
+    uploadedImgUrl = url;
+
+    // Random analysis for uploaded image
+    const tile = { ...TILE_PRESETS[Math.floor(Math.random() * TILE_PRESETS.length)] };
+
+    setTilePreview(url, null);
+    applyTile(tile, url);
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ──────────────────────────────────────────────
+   DEMO CYCLE
+────────────────────────────────────────────── */
+function cycleDemo() {
+  const tile = TILE_PRESETS[demoIdx % TILE_PRESETS.length];
+  demoIdx++;
+  uploadedImgUrl = null;
+  setTilePreview(null, tile);
+  applyTile(tile, null);
+}
+
+/* ──────────────────────────────────────────────
+   THEME TOGGLE
+────────────────────────────────────────────── */
+function toggleTheme() {
+  isLight = !isLight;
+  document.getElementById('themeBtn').textContent = isLight ? '☾ Dark Mode' : '☀ Light Mode';
+
+  if (isLight) {
+    document.documentElement.style.setProperty('--bg',    '#f5f3ee');
+    document.documentElement.style.setProperty('--bg2',   '#edeae3');
+    document.documentElement.style.setProperty('--bg3',   '#e4e0d8');
+    document.documentElement.style.setProperty('--bg4',   '#dad6cc');
+    document.documentElement.style.setProperty('--bg5',   '#d0cbbf');
+    document.documentElement.style.setProperty('--card',  '#f0ede6');
+    document.documentElement.style.setProperty('--border','#ccc8be');
+    document.documentElement.style.setProperty('--border2','#b8b4a8');
+    document.documentElement.style.setProperty('--border3','#a09c90');
+    document.documentElement.style.setProperty('--text',  '#1a1814');
+    document.documentElement.style.setProperty('--text2', '#5a5648');
+    document.documentElement.style.setProperty('--text3', '#8a8272');
+    document.documentElement.style.setProperty('--text4', '#a09888');
+  } else {
+    document.documentElement.style.setProperty('--bg',    '#09090f');
+    document.documentElement.style.setProperty('--bg2',   '#0f0f18');
+    document.documentElement.style.setProperty('--bg3',   '#141420');
+    document.documentElement.style.setProperty('--bg4',   '#1a1a28');
+    document.documentElement.style.setProperty('--bg5',   '#202030');
+    document.documentElement.style.setProperty('--card',  '#161622');
+    document.documentElement.style.setProperty('--border','#252538');
+    document.documentElement.style.setProperty('--border2','#2e2e48');
+    document.documentElement.style.setProperty('--border3','#3a3a58');
+    document.documentElement.style.setProperty('--text',  '#f0eee8');
+    document.documentElement.style.setProperty('--text2', '#a09db8');
+    document.documentElement.style.setProperty('--text3', '#6a6882');
+    document.documentElement.style.setProperty('--text4', '#44425a');
+  }
+}
+
+/* ──────────────────────────────────────────────
+   DRAG FIX (inline handler quirk)
+────────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', () => {
+  const zone = document.getElementById('uploadZone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+});
+
+init();
+</script>
+</body>
+</html>
